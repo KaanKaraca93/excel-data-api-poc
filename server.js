@@ -53,13 +53,28 @@ app.get('/data', async (req, res) => {
         // Worksheet'i JSON'a çevir
         const jsonData = XLSX.utils.sheet_to_json(worksheet);
         
-        console.log(`✅ ${jsonData.length} kayıt başarıyla okundu`);
+        // Null, undefined ve boş değerleri 0'a çevir
+        const cleanedData = jsonData.map(row => {
+            const cleanedRow = {};
+            for (const key in row) {
+                const value = row[key];
+                // Eğer değer null, undefined, boş string veya NaN ise 0 yap
+                if (value === null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value))) {
+                    cleanedRow[key] = 0;
+                } else {
+                    cleanedRow[key] = value;
+                }
+            }
+            return cleanedRow;
+        });
+        
+        console.log(`✅ ${cleanedData.length} kayıt başarıyla okundu`);
         
         res.json({
             success: true,
-            totalRecords: jsonData.length,
+            totalRecords: cleanedData.length,
             sheetName: sheetName,
-            data: jsonData
+            data: cleanedData
         });
         
     } catch (error) {
