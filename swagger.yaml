@@ -1,0 +1,149 @@
+openapi: 3.0.0
+info:
+  title: Excel Data API - POC
+  description: Excel dosyasındaki verileri JSON formatında dönen basit API
+  version: 1.0.0
+  contact:
+    name: Kaan Karaca
+    email: kaan.karaca93@gmail.com
+
+servers:
+  - url: https://excel-data-api-poc-b23385ecd801.herokuapp.com
+    description: Production server (Heroku)
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: API Info
+    description: API hakkında genel bilgiler
+  - name: Data
+    description: Excel verileri
+  - name: Health
+    description: Servis sağlığı kontrolü
+
+paths:
+  /:
+    get:
+      tags:
+        - API Info
+      summary: Ana sayfa - API bilgileri
+      description: API hakkında genel bilgileri ve mevcut endpoint'leri döner
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: "Excel Data API - POC"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  endpoints:
+                    type: object
+                    properties:
+                      data:
+                        type: string
+                        example: "GET /data - Excel verilerini JSON olarak döner"
+                      health:
+                        type: string
+                        example: "GET /health - Health check"
+                  author:
+                    type: string
+                    example: "Kaan Karaca"
+
+  /data:
+    get:
+      tags:
+        - Data
+      summary: Excel verilerini getir
+      description: Range.xlsx dosyasındaki tüm verileri JSON formatında döner. Herhangi bir input parametresi gerektirmez.
+      responses:
+        '200':
+          description: Excel verileri başarıyla okundu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  totalRecords:
+                    type: integer
+                    example: 28
+                    description: Toplam kayıt sayısı
+                  sheetName:
+                    type: string
+                    example: "Sayfa1"
+                    description: Excel'deki sayfa adı
+                  data:
+                    type: array
+                    description: Excel'den okunan tüm kayıtlar
+                    items:
+                      type: object
+                      additionalProperties: true
+              example:
+                success: true
+                totalRecords: 28
+                sheetName: "Sayfa1"
+                data:
+                  - Marka: "IPK"
+                    Kategori: "BLUZ"
+                    B-DENIM SP1: 1
+                    B-BCT 2: 2
+                  - Marka: "IPK"
+                    Kategori: "ETEK"
+                    B-DENIM SP1: 2
+                    B-BCT 2: 1
+        '500':
+          description: Excel dosyası okuma hatası
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "ENOENT: no such file or directory"
+                  message:
+                    type: string
+                    example: "Excel dosyası okunurken bir hata oluştu"
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Servis sağlığı kontrolü
+      description: API'nin çalışır durumda olduğunu kontrol eder
+      responses:
+        '200':
+          description: Servis sağlıklı çalışıyor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "OK"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2025-11-04T09:39:12.000Z"
+                  service:
+                    type: string
+                    example: "Excel Data API"
+                  version:
+                    type: string
+                    example: "1.0.0"
+
+components:
+  schemas: {}
+

@@ -1,12 +1,20 @@
 const express = require('express');
 const XLSX = require('xlsx');
 const path = require('path');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Swagger dokümantasyonu
+const swaggerDocument = YAML.load('./swagger.yaml');
+
 // Middleware
 app.use(express.json());
+
+// Swagger UI endpoint
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 /**
  * Ana Sayfa - API Bilgisi
@@ -17,7 +25,8 @@ app.get('/', (req, res) => {
         version: '1.0.0',
         endpoints: {
             data: 'GET /data - Excel verilerini JSON olarak döner',
-            health: 'GET /health - Health check'
+            health: 'GET /health - Health check',
+            swagger: 'GET /api-docs - Swagger UI dokümantasyonu'
         },
         author: 'Kaan Karaca'
     });
@@ -87,6 +96,7 @@ app.listen(PORT, () => {
     console.log(`   🟢 GET    http://localhost:${PORT}/           - API info`);
     console.log(`   🔵 GET    http://localhost:${PORT}/data       - Excel data`);
     console.log(`   🟡 GET    http://localhost:${PORT}/health     - Health check`);
+    console.log(`   📚 GET    http://localhost:${PORT}/api-docs   - Swagger UI`);
     console.log('='.repeat(60));
     console.log('✨ Server hazır ve istekleri bekliyor...\n');
 });
